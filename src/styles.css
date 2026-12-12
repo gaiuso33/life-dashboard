@@ -785,3 +785,24 @@ figcaption { color: var(--muted); font-size: 14px; margin-top: 4px; }
 .coach-offer { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 12px 14px; border: 1px solid var(--accent); border-radius: var(--radius); margin: 12px 0; }
 .coach-offer p { margin: 2px 0 0; color: var(--muted); }
 @media (max-width: 520px) { .coach-offer { flex-direction: column; align-items: stretch; } }
+
+/* Exercise guide */
+.guide-btn { margin: 4px 0 8px; }
+.guide-panel { border: 1px solid var(--line); border-radius: var(--radius); background: var(--steel-2); padding: 12px 14px; margin: 8px 0 12px; }
+.guide-head { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+.guide-head h4 { margin: 0; }
+.guide-panel h5 { margin: 12px 0 4px; font-size: 0.95rem; }
+.guide-panel ol, .guide-panel ul { margin: 0; padding-left: 1.5rem; }
+.guide-panel ol { list-style: decimal; }
+.guide-panel ul { list-style: disc; }
+.guide-panel li { margin: 2px 0; }
+.fig-box { display: flex; flex-direction: column; align-items: center; gap: 6px; margin: 8px 0; }
+.fig { width: 100%; max-width: 220px; height: auto; background: var(--steel-1); border: 1px solid var(--line); border-radius: var(--radius); }
+.fig-pair { display: flex; gap: 10px; width: 100%; justify-content: center; }
+.fig-pair figure, .fig-box figure { margin: 0; text-align: center; flex: 1; max-width: 220px; }
+.fig-pair figcaption, .fig-box figcaption { color: var(--muted); font-size: 0.9rem; }
+.fig-floor { stroke: var(--line); stroke-width: 1.5; }
+.fig-prop { stroke: var(--muted); stroke-width: 3; stroke-linecap: round; }
+.fig-body { fill: none; stroke: var(--chalk); stroke-width: 3; stroke-linecap: round; stroke-linejoin: round; }
+.fig-head { fill: var(--chalk); }
+.fig-eq { fill: var(--accent); }

@@ -1,4 +1,6 @@
 import { useEffect, useState } from 'react';
+import { guideFor } from '../exerciseGuides';
+import { ExerciseGuide } from './ExerciseGuide';
 import { AiError, askAi, loadKey, providerOf } from '../ai';
 import { isDemo } from '../demo';
 import { EQUIPMENT, EXPERIENCE, GOALS, PLAN_SYSTEM, PlanError, buildPlanOffline, parseAiPlan, planPrompt } from '../planBuilder';
@@ -125,6 +127,7 @@ function Exercise({ ex, day, date, session, last }: { ex: ExerciseDef; day: DayK
           {ex.perSide ? ' per side' : ''}
         </span>
       </div>
+      <GuideToggle name={ex.name} />
       {ex.note && <p className="note">{ex.note}</p>}
       {ready && (
         <p className="flag" role="note">
@@ -220,6 +223,20 @@ function LoadKg({ exName, kg, lastKg, onChange }: { exName: string; kg?: number;
   );
 }
 
+/** A Guide button for one exercise that opens its how-to in place. Nothing shows for an exercise without a guide. */
+function GuideToggle({ name }: { name: string }) {
+  const [open, setOpen] = useState(false);
+  if (!guideFor(name)) return null;
+  return (
+    <>
+      <button className="btn ghost guide-btn" aria-expanded={open} aria-label={`${open ? 'Hide' : 'Show'} guide for ${name}`} onClick={() => setOpen((v) => !v)}>
+        {open ? 'Hide guide' : 'Guide'}
+      </button>
+      {open && <ExerciseGuide name={name} onClose={() => setOpen(false)} />}
+    </>
+  );
+}
+
 function Mobility() {
   const { data, dispatch } = useStore();
   const date = todayKey();
@@ -244,6 +261,7 @@ function Mobility() {
             </div>
             <p className="note">{s.cue}</p>
             {s.warmup && <p className="tagline">Also in your pre-lift warm-up</p>}
+            <GuideToggle name={s.name} />
           </li>
         ))}
       </ol>
