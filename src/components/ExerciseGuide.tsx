@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { guideFor, isHold, motionFor, posePath } from '../exerciseGuides';
+import { guideOrGeneric, isHold, motionFor, posePath } from '../exerciseGuides';
 import type { Guide, Motion, Pose } from '../exerciseGuides';
 
 const reduced = () => {
@@ -112,8 +112,8 @@ function Figure({ guide }: { guide: Guide }) {
 
 /** The how-to for one exercise, or nothing when there is no guide for it. */
 export function ExerciseGuide({ name, onClose }: { name: string; onClose: () => void }) {
-  const guide = guideFor(name);
-  if (!guide) return null;
+  const guide = guideOrGeneric(name);
+  const generic = guide.id === 'generic';
   return (
     <section className="guide-panel" aria-label={`How to do ${guide.title}`}>
       <div className="guide-head">
@@ -122,7 +122,7 @@ export function ExerciseGuide({ name, onClose }: { name: string; onClose: () => 
           Close guide
         </button>
       </div>
-      <p className="note first">Works: {guide.muscles}.</p>
+      {generic ? <p className="note first">There is no specific guide for this exercise yet, so this is general advice.</p> : <p className="note first">Works: {guide.muscles}.</p>}
       <Figure guide={guide} />
       <h5>Steps</h5>
       <ol>
