@@ -16,6 +16,15 @@ import { fmtMoney } from '../units';
 
 const colorOf = (k: ItemKey) => ITEMS.find((i) => i.key === k)!.color;
 
+/** One-tap hours-slept choices. The ends are open: 5 means five or less, 9 means nine or more. */
+const SLEEP_CHOICES = [
+  { hours: 5, label: '≤5' },
+  { hours: 6, label: '6' },
+  { hours: 7, label: '7' },
+  { hours: 8, label: '8' },
+  { hours: 9, label: '9+' },
+];
+
 function Row({ k, title, detail, done, next, children }: { k: ItemKey; title: string; detail: string; done: boolean; next?: boolean; children: React.ReactNode }) {
   return (
     <li className={`row${done ? ' is-done' : ''}${next ? ' is-next' : ''}`}>
@@ -167,6 +176,28 @@ export function Today({ go, onSync }: { go: (t: Tab, v?: TrainView) => void; onS
                     {n}
                   </button>
                 ))}
+              </div>
+              <div className="sleep-row">
+                <span id="sleep-label">Slept</span>
+                <div className="scale" role="group" aria-labelledby="sleep-label">
+                  {SLEEP_CHOICES.map((c) => (
+                    <button key={c.hours} aria-pressed={log.sleep === c.hours} aria-label={`${c.hours} hours`} onClick={() => patch({ sleep: log.sleep === c.hours ? undefined : c.hours })}>
+                      {c.label}
+                    </button>
+                  ))}
+                </div>
+                {log.sleep != null && (
+                  <>
+                    <span id="rested-label">Rested</span>
+                    <div className="scale" role="group" aria-labelledby="rested-label">
+                      {[1, 2, 3, 4, 5].map((n) => (
+                        <button key={n} aria-pressed={log.rested === n} aria-label={`Rested ${n} of 5`} onClick={() => patch({ rested: log.rested === n ? undefined : n })}>
+                          {n}
+                        </button>
+                      ))}
+                    </div>
+                  </>
+                )}
               </div>
             </Row>
           </ul>

@@ -35,6 +35,17 @@ export function repsInWeek(data: AppData, monday: string): number {
   return n;
 }
 
+/** Average hours slept over the nights logged between two dates, or null with fewer than 3 nights. */
+export function sleepStats(data: AppData, from: string, to: string): { avg: number; nights: number } | null {
+  const hours: number[] = [];
+  for (let d = from; d <= to; d = addDays(d, 1)) {
+    const h = data.days[d]?.sleep;
+    if (h != null) hours.push(h);
+  }
+  if (hours.length < 3) return null;
+  return { avg: Math.round((hours.reduce((a, b) => a + b, 0) / hours.length) * 10) / 10, nights: hours.length };
+}
+
 export function sumTxns(data: AppData, kind: 'expense' | 'income' | 'saving', from: string, to: string): number {
   let n = 0;
   for (const t of data.money.txns) if (t.kind === kind && t.date >= from && t.date <= to) n += t.amount;
@@ -93,6 +104,12 @@ export function dailyNudges(data: AppData, today: string, states: BadgeState[] =
   if (!st.money) out.push({ id: 'money', kind: 'plate', text: 'Log today’s spending, or mark that you spent nothing.', go: 'money' });
   if (!st.code) out.push({ id: 'code', kind: 'plate', text: 'No commit yet today. Even a small one fills the code plate.', go: 'career' });
   if (!st.checkin) out.push({ id: 'checkin', kind: 'plate', text: 'The energy check-in is still open.', go: 'today' });
+
+  // A short night before a planned session.
+  const slept = data.days[today]?.sleep;
+  if (slept != null && slept <= 5 && planned && !st.training) {
+    out.push({ id: 'sleep-low', kind: 'extra', text: `You slept ${slept} hours or less. Go lighter today: fewer sets or less weight, and get to bed early tonight.`, go: 'train', view: planned });
+  }
 
   // Treats waiting: current or previous period, then landmarks.
   for (const tier of ['week', 'biweek', 'month'] as PeriodTier[]) {
@@ -260,6 +277,11 @@ export function weeklyReview(data: AppData, monday: string, today: string, state
   if (complete && spentChange != null && spentChange <= -15 && loggedDays >= 5) wins.push(`Spending is down ${Math.abs(spentChange)}% on the week before.`);
 
   // body
+  const sleepWeek = sleepStats(data, monday, sunday);
+  if (sleepWeek) {
+    if (sleepWeek.avg >= 7) wins.push(`Sleep averaged ${sleepWeek.avg} hours over ${sleepWeek.nights} nights.`);
+    else if (sleepWeek.avg < 6.5) open.push(`Sleep averaged ${sleepWeek.avg} hours over ${sleepWeek.nights} nights, which is low. Training and study both suffer when sleep runs short.`);
+  }
   if (weighIn) wins.push('Weekly weigh-in logged.');
   else if (complete) open.push('No weigh-in this week.');
   else open.push('Weekly weigh-in still to do.');

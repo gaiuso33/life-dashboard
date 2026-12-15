@@ -9,6 +9,8 @@ export interface DayLog {
   code?: boolean;
   money?: boolean;
   energy?: number; // 1-5
+  sleep?: number; // hours slept last night, 0 to 16 in half hours
+  rested?: number; // 1-5, how rested you feel
   mobility?: boolean;
 }
 

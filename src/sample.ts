@@ -69,6 +69,7 @@ export function buildSampleData(): AppData {
     if (rand() < 0.72) log.code = true;
     if (rand() < 0.35 + week * 0.07) log.money = true;
     if (rand() < 0.6) log.energy = 2 + Math.floor(rand() * 4);
+    if (rand() < 0.5) log.sleep = 5 + Math.floor(rand() * 9) / 2;
 
     const dayKey = DAY_BY_WEEKDAY[wd];
     if (dayKey) {
