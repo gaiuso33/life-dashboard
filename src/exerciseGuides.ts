@@ -113,7 +113,7 @@ const BASE: Record<Exclude<MotionKey, 'dbrow' | 'hingefree'>, Motion> = {
   },
   pushup: {
     a: P([18, 56], [26, 60], [52, 73], [26, 74], [26, 88], [65, 79], [78, 86]),
-    b: P([20, 76], [28, 78], [54, 82], [40, 78], [26, 88], [66, 85], [78, 88]),
+    b: P([20, 76], [28, 80], [54, 83], [38, 82], [28, 88], [66, 85], [78, 88]),
     scene: {},
   },
   pike: {
@@ -122,9 +122,9 @@ const BASE: Record<Exclude<MotionKey, 'dbrow' | 'hingefree'>, Motion> = {
     scene: {},
   },
   dips: {
-    a: P([42, 24], [40, 34], [44, 62], [38, 48], [36, 62], [64, 64], [68, 90]),
-    b: P([42, 40], [40, 50], [44, 78], [46, 58], [36, 62], [64, 76], [68, 90]),
-    scene: { lines: [[20, 64, 38, 64]] },
+    a: P([44, 34], [42, 44], [46, 72], [38, 56], [34, 66], [62, 78], [78, 88]),
+    b: P([44, 50], [42, 60], [46, 84], [32, 60], [34, 66], [62, 85], [78, 88]),
+    scene: { lines: [[18, 66, 36, 66]] },
   },
   ohp: {
     a: stand([50, 26], [47, 38]),
@@ -147,9 +147,9 @@ const BASE: Record<Exclude<MotionKey, 'dbrow' | 'hingefree'>, Motion> = {
     scene: { lines: [[24, 60, 38, 60]] },
   },
   pullup: {
-    a: P([46, 22], [46, 32], [46, 58], [46, 19], [46, 6], [48, 74], [46, 88]),
-    b: P([46, 4], [46, 14], [46, 42], [40, 22], [46, 8], [47, 60], [46, 78]),
-    scene: { lines: [[32, 6, 60, 6]] },
+    a: P([46, 24], [46, 34], [46, 60], [46, 22], [46, 10], [48, 76], [46, 90]),
+    b: P([46, 4], [46, 16], [46, 44], [38, 28], [46, 10], [47, 60], [46, 78]),
+    scene: { lines: [[30, 10, 62, 10]] },
   },
   curl: {
     a: stand([48, 52], [47, 38]),
@@ -386,7 +386,7 @@ const RULES: [RegExp, string][] = [
   [/bench dip|dips?\b/, 'dips'],
   [/diamond/, 'diamond'],
   [/pike/, 'pike'],
-  [/push-?ups?/, 'pushup'],
+  [/push[- ]?ups?/, 'pushup'],
   [/incline.*press/, 'incline'],
   [/floor press|dumbbell (bench )?press/, 'floorpress'],
   [/bench press/, 'bench'],
@@ -398,7 +398,7 @@ const RULES: [RegExp, string][] = [
   [/inverted row|body ?weight row/, 'invrow'],
   [/(one|single)-arm.*row|dumbbell row/, 'dbrow'],
   [/\brow/, 'row'],
-  [/pull-?ups?|chin-?ups?/, 'pullup'],
+  [/pull[- ]?ups?|chin[- ]?ups?/, 'pullup'],
   [/barbell curl|bar curl|ez.?bar curl/, 'curl-bar'],
   [/curl/, 'curl'],
   [/goblet/, 'goblet'],
@@ -426,9 +426,27 @@ const RULES: [RegExp, string][] = [
 
 const norm = (name: string) => name.toLowerCase().replace(/[’‘]/g, "'").replace(/\s+/g, ' ').trim();
 
+/** Shown for an exercise with no guide of its own: safe general advice, no animation. */
+export const genericGuide = (name: string): Guide => ({
+  id: 'generic',
+  title: name.trim() || 'This exercise',
+  muscles: 'depends on the exercise',
+  steps: [
+    'Set up with a stable base and a weight you can control. Start lighter than you think you need.',
+    'Move through a comfortable range at a steady pace, about two seconds up and two seconds down.',
+    'Breathe out on the effort and in on the way back.',
+    'Stop each set with one or two good reps still left in you.',
+  ],
+  cues: ['Keep your back neutral and your core braced for standing and bent-over moves.', 'Watch a short demo from a trusted coach or physio source if the movement is new to you.'],
+  avoid: ['Swinging or bouncing to move the weight.', 'Pushing through sharp pain: stop and rest.'],
+});
+
 /** The guide for an exercise, or null when there is none (for example an exercise the person made up). */
 export function guideFor(name: string): Guide | null {
   const n = norm(name);
   for (const [re, id] of RULES) if (re.test(n)) return GUIDES.find((x) => x.id === id) ?? null;
   return null;
 }
+
+/** The exercise's own guide, or the general one when there is none. */
+export const guideOrGeneric = (name: string): Guide => guideFor(name) ?? genericGuide(name);

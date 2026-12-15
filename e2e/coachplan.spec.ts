@@ -70,3 +70,25 @@ test('coach plan: with an AI key the plan comes from the AI, and a bad reply fal
   await expect(page.getByRole('tab', { name: /Home A/ })).toBeVisible();
   await ctx.close();
 });
+
+test('guide: an exercise with no guide of its own shows the general one', async ({ browser }) => {
+  const ctx = await newContext(browser, { viewport: PHONE });
+  const page = await ctx.newPage();
+  const reply = JSON.stringify({ sessions: [{ title: 'Odd A', focus: 'Mixed', exercises: [{ name: 'Sled drag', sets: 3, min: 8, max: 12, unit: 'reps' }] }, { title: 'Odd B', focus: 'Mixed', exercises: [{ name: 'Push-ups', sets: 3, min: 8, max: 15, unit: 'reps' }] }] });
+  await page.route('https://api.anthropic.com/**', (r) => r.fulfill({ status: 200, contentType: 'application/json', headers: { 'access-control-allow-origin': '*' }, body: JSON.stringify({ content: [{ type: 'text', text: reply }], stop_reason: 'end_turn' }) }));
+  await page.goto(APP);
+  await setUpEmptyDashboard(page);
+  await page.evaluate(() => localStorage.setItem('life-dashboard:ai-key', 'sk-ant-test-key-1234567890'));
+  await openTab(page, 'Train');
+  await page.getByRole('button', { name: 'Change program' }).click();
+  await page.getByRole('button', { name: 'Build my plan' }).click();
+  await page.getByRole('radio', { name: '2', exact: true }).click();
+  await page.getByRole('button', { name: 'Build with my AI key' }).click();
+  await page.getByRole('button', { name: 'Use this plan' }).click();
+  await page.getByRole('button', { name: 'Show guide for Sled drag' }).click();
+  const panel = page.getByRole('region', { name: 'How to do Sled drag' });
+  await expect(panel.getByText('no specific guide for this exercise yet')).toBeVisible();
+  await expect(panel.getByRole('img')).toHaveCount(0);
+  await expectNoA11yViolations(page, 'general guide');
+  await ctx.close();
+});

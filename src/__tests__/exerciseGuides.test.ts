@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { GUIDES, guideFor, isHold, motionFor, posePath } from '../exerciseGuides';
+import { GUIDES, genericGuide, guideFor, guideOrGeneric, isHold, motionFor, posePath } from '../exerciseGuides';
 import { DEFAULT_PROGRAM, MOBILITY } from '../program';
 import { READY_PROGRAMS } from '../programs';
 import { buildPlanOffline } from '../planBuilder';
@@ -80,3 +80,20 @@ describe('exercise guides', () => {
     expect(isHold(motionFor('bench'))).toBe(false);
   });
 });
+
+describe('general guide for unknown exercises', () => {
+  it('is used when an exercise has no guide of its own, and never replaces a real one', () => {
+    expect(guideOrGeneric('Sled drag with a friend').id).toBe('generic');
+    expect(guideOrGeneric('Sled drag with a friend').title).toBe('Sled drag with a friend');
+    expect(guideOrGeneric('Barbell bench press').id).toBe('bench');
+    expect(genericGuide('  ').title).toBe('This exercise');
+    expect(genericGuide('x').motion).toBeUndefined();
+  });
+
+  it('matches common spellings of push-ups, pull-ups and chin-ups', () => {
+    expect(guideFor('Push up')?.id).toBe('pushup');
+    expect(guideFor('Pull up')?.id).toBe('pullup');
+    expect(guideFor('Chin ups')?.id).toBe('pullup');
+  });
+});
+

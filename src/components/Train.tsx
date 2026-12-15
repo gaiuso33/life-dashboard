@@ -1,5 +1,4 @@
 import { useEffect, useState } from 'react';
-import { guideFor } from '../exerciseGuides';
 import { ExerciseGuide } from './ExerciseGuide';
 import { AiError, askAi, loadKey, providerOf } from '../ai';
 import { isDemo } from '../demo';
@@ -226,7 +225,7 @@ function LoadKg({ exName, kg, lastKg, onChange }: { exName: string; kg?: number;
 /** A Guide button for one exercise that opens its how-to in place. Nothing shows for an exercise without a guide. */
 function GuideToggle({ name }: { name: string }) {
   const [open, setOpen] = useState(false);
-  if (!guideFor(name)) return null;
+  if (!name.trim()) return null;
   return (
     <>
       <button className="btn ghost guide-btn" aria-expanded={open} aria-label={`${open ? 'Hide' : 'Show'} guide for ${name}`} onClick={() => setOpen((v) => !v)}>
