@@ -8,6 +8,8 @@ export default defineConfig({
   testDir: 'e2e',
   testMatch: '**/*.spec.ts',
   timeout: 90_000,
+  // Sign-up and unlocking derive a key, which is slow when several browsers share a busy machine, so waits get 10 s.
+  expect: { timeout: 10_000 },
   workers: CI ? 2 : 3,
   retries: CI ? 1 : 0,
   reporter: CI ? [['list'], ['html', { open: 'never' }]] : [['list']],
