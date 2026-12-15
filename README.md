@@ -26,6 +26,7 @@ A dark, data-heavy personal dashboard that turns daily check-ins into visible pr
 - **Logging must take seconds.** Auto-pull data where possible; otherwise one-tap or keyboard-fast entry.
 - **Device-first privacy.** Data lives on the device. Only a numbers-only summary leaves it (to the AI provider the person picks, with their own key), and the optional cloud copy is encrypted in the browser before it is uploaded (section 14). Progress photos never leave the device (section 30).
 - **Swap-ready architecture.** A storage layer interface (`src/repository.ts`) so where data is kept can change without rewriting the app.
+- **A new tracker earns its place.** Every new thing to log must either feed the coach (so the advice gets better) or take a single tap, and it must not add a new daily screen. The redesign made the app calmer; trackers must not undo that.
 - **Laptop-first, phone-friendly.** Full dashboard on laptop, slim quick check-in view on phone.
 
 ## 3. Modules
