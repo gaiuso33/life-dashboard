@@ -806,3 +806,7 @@ figcaption { color: var(--muted); font-size: 14px; margin-top: 4px; }
 .fig-body { fill: none; stroke: var(--chalk); stroke-width: 3; stroke-linecap: round; stroke-linejoin: round; }
 .fig-head { fill: var(--chalk); }
 .fig-eq { fill: var(--accent); }
+
+/* Sleep row inside the check-in */
+.sleep-row { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 10px; margin-top: 8px; }
+.sleep-row > span { color: var(--muted); font-size: 0.9rem; }

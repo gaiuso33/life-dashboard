@@ -51,6 +51,8 @@ export function sanitize(input: AppData): AppData {
       ...(d.money === true && { money: true }),
       ...(d.mobility === true && { mobility: true }),
       ...(typeof d.energy === 'number' && d.energy >= 1 && d.energy <= 5 && { energy: d.energy }),
+      ...(typeof d.sleep === 'number' && d.sleep >= 0 && d.sleep <= 16 && { sleep: Math.round(d.sleep * 2) / 2 }),
+      ...(typeof d.rested === 'number' && Number.isInteger(d.rested) && d.rested >= 1 && d.rested <= 5 && { rested: d.rested }),
     };
   }
 
