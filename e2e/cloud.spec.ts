@@ -117,6 +117,9 @@ test('phone: a new device signs in from the welcome screen; a wrong passphrase i
   expect(await energyDays(p, 2), 'the laptop’s entry arrived on the phone').toBe(true);
 });
 
+/** JSON with keys sorted, so two copies that hold the same data compare equal whatever order their keys were written in. */
+const canonical = (v: unknown): string => JSON.stringify(v, (_k, x) => (x && typeof x === 'object' && !Array.isArray(x) ? Object.fromEntries(Object.entries(x).sort(([a], [b]) => a.localeCompare(b))) : x));
+
 test('edits travel in both directions and concurrent edits converge', async () => {
   const before = (await admin()).vaults[0].version;
   await P.page.getByRole('button', { name: '5', exact: true }).first().click();
@@ -135,7 +138,7 @@ test('edits travel in both directions and concurrent edits converge', async () =
     .poll(
       async () => {
         for (const d of [L, P]) await d.page.evaluate(() => window.dispatchEvent(new Event('focus')));
-        return JSON.stringify((await stored(L.page)).days) === JSON.stringify((await stored(P.page)).days);
+        return canonical((await stored(L.page)).days) === canonical((await stored(P.page)).days);
       },
       { timeout: 45_000, intervals: [1000, 1500, 2000] },
     )

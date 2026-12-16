@@ -4,6 +4,7 @@ import type { Bar, Series } from '../Charts';
 import { suggestedGoal, suggestedPace, weeklyRepTotals, weightTrend } from '../derive';
 import { MEASURES } from '../program';
 import { Photos } from './Photos';
+import { Trends } from './Trends';
 import { useStore } from '../store';
 import type { MeasureKey } from '../types';
 import { dayNumber, fmtShort, round1, todayKey } from '../utils';
@@ -187,6 +188,8 @@ export function Body() {
           <p className="empty">Two weigh-ins are enough to draw the line.</p>
         )}
       </section>
+
+      <Trends />
 
       <Photos />
 
