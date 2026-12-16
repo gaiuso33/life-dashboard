@@ -509,6 +509,7 @@ select:hover { border-color: var(--steel-3); }
 .cal-d .pl.k-bill { border-left: 3px solid var(--plate-yellow); }
 .cal-d .pl.k-income { border-left: 3px solid var(--plate-green); }
 .cal-d .pl.k-task { border-left: 3px solid var(--plate-blue); }
+.cal-d .pl.k-deadline { border-left: 3px solid var(--plate-yellow); }
 .cal-d .pl.k-event { border-left: 3px solid var(--plate-red); }
 .cal-d .pl.done { text-decoration: line-through; color: var(--muted); }
 .cal-d .pl.more { color: var(--muted); }
@@ -526,6 +527,8 @@ select:hover { border-color: var(--steel-3); }
 .plan-form { display: grid; gap: 10px; justify-items: start; }
 .plan-form .field { width: 100%; }
 .plan-form .segment { width: 100%; }
+.segment.small.five { grid-template-columns: repeat(5, 1fr); }
+.segment.small.five button { padding: 0 4px; font-size: 12px; }
 .segment.small.four { grid-template-columns: repeat(4, 1fr); }
 .segment.small.four button { padding: 0 6px; font-size: 13px; }
 .check { display: flex; gap: 8px; align-items: center; font-size: 14px; }

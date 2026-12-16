@@ -4,7 +4,7 @@ import { dayStatus, finishedSessionOn, lastSession, plannedFor, readyForMoreLoad
 import {suggestedSave, survivalTarget} from './money';
 import type { Tab, TrainView } from './nav';
 import { dayDef, getProgram, sessionsPerWeek } from './program';
-import { dueSoon } from './plan';
+import { dueSoon, plansBetween } from './plan';
 import type { DayKey } from './program';
 import { TIER_LABEL, landmarksFor, periodsFor } from './rewards';
 import type { PeriodTier } from './rewards';
@@ -44,6 +44,27 @@ export function sleepStats(data: AppData, from: string, to: string): { avg: numb
   }
   if (hours.length < 3) return null;
   return { avg: Math.round((hours.reduce((a, b) => a + b, 0) / hours.length) * 10) / 10, nights: hours.length };
+}
+
+/** Minutes studied between two dates, and on how many days. */
+export function studyStats(data: AppData, from: string, to: string): { minutes: number; days: number } {
+  let minutes = 0;
+  let days = 0;
+  for (let d = from; d <= to; d = addDays(d, 1)) {
+    const m = data.days[d]?.study;
+    if (m) {
+      minutes += m;
+      days++;
+    }
+  }
+  return { minutes, days };
+}
+
+export const fmtStudy = (min: number) => (min < 60 ? `${min} min` : `${Math.floor(min / 60)} h${min % 60 ? ` ${min % 60} min` : ''}`);
+
+/** The next deadline not yet done, within `within` days. */
+export function nextDeadline(data: AppData, today: string, within: number) {
+  return plansBetween(data, today, addDays(today, within)).find((o) => o.item.kind === 'deadline' && !o.done) ?? null;
 }
 
 export function sumTxns(data: AppData, kind: 'expense' | 'income' | 'saving', from: string, to: string): number {
@@ -154,6 +175,15 @@ export function dailyNudges(data: AppData, today: string, states: BadgeState[] =
   for (const o of dueSoon(data, today).slice(0, 2)) {
     const when = o.date === today ? 'Due today' : o.date === addDays(today, 1) ? 'Due tomorrow' : `Due ${weekdayName(o.date)}`;
     out.push({ id: `plan-${o.item.id}-${o.date}`, kind: 'extra', text: `${when}: ${o.item.title}${o.item.amount > 0 ? ` (${fmtMoney(o.item.amount)})` : ''}.`, go: 'month' });
+  }
+
+  // Study: a deadline close by, and no study logged in the last three days while one is within two weeks.
+  const dl = nextDeadline(data, today, 14);
+  if (dl) {
+    const near = dl.date <= addDays(today, 5);
+    const recent = studyStats(data, addDays(today, -2), today).minutes;
+    if (near && dl.date > addDays(today, 2)) out.push({ id: 'study-deadline', kind: 'extra', text: `Deadline ${weekdayName(dl.date)}: ${dl.item.title}. Put a study block in today.`, go: 'month' });
+    else if (!near && recent === 0) out.push({ id: 'study-none', kind: 'extra', text: `No study logged in three days and “${dl.item.title}” is due ${fmtShort(dl.date)}. One 30 minute block keeps it moving.`, go: 'today' });
   }
 
   // Progression: today's session if it is still to do, otherwise the next one in the week.
@@ -282,6 +312,11 @@ export function weeklyReview(data: AppData, monday: string, today: string, state
     if (sleepWeek.avg >= 7) wins.push(`Sleep averaged ${sleepWeek.avg} hours over ${sleepWeek.nights} nights.`);
     else if (sleepWeek.avg < 6.5) open.push(`Sleep averaged ${sleepWeek.avg} hours over ${sleepWeek.nights} nights, which is low. Training and study both suffer when sleep runs short.`);
   }
+  const studyWeek = studyStats(data, monday, sunday);
+  if (studyWeek.minutes >= 300) wins.push(`Studied ${fmtStudy(studyWeek.minutes)} across ${studyWeek.days} days.`);
+  else if (complete && studyWeek.minutes === 0 && nextDeadline(data, sunday, 14)) open.push('No study logged this week with a deadline coming up.');
+  const dueWeek = plansBetween(data, monday, sunday).filter((o) => o.item.kind === 'deadline' && !o.done && o.date <= sunday);
+  if (complete && dueWeek.length > 0) open.push(`${dueWeek.length === 1 ? 'A deadline' : `${dueWeek.length} deadlines`} passed without being ticked off: ${dueWeek.slice(0, 2).map((o) => o.item.title).join(', ')}.`);
   if (weighIn) wins.push('Weekly weigh-in logged.');
   else if (complete) open.push('No weigh-in this week.');
   else open.push('Weekly weigh-in still to do.');

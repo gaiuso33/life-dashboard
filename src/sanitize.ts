@@ -52,6 +52,7 @@ export function sanitize(input: AppData): AppData {
       ...(d.mobility === true && { mobility: true }),
       ...(typeof d.energy === 'number' && d.energy >= 1 && d.energy <= 5 && { energy: d.energy }),
       ...(typeof d.sleep === 'number' && d.sleep >= 0 && d.sleep <= 16 && { sleep: Math.round(d.sleep * 2) / 2 }),
+      ...(typeof d.study === 'number' && d.study > 0 && d.study <= 720 && { study: Math.round(d.study) }),
       ...(typeof d.rested === 'number' && Number.isInteger(d.rested) && d.rested >= 1 && d.rested <= 5 && { rested: d.rested }),
     };
   }
@@ -127,7 +128,7 @@ export function sanitize(input: AppData): AppData {
   for (const [k, v] of Object.entries(obj(rewards.badges))) if (isDate(v)) badges[k] = v;
 
   const plans = keep(p.plans, (r) => {
-    const kind = oneOf(r.kind, ['bill', 'income', 'task', 'event'] as const);
+    const kind = oneOf(r.kind, ['bill', 'income', 'task', 'event', 'deadline'] as const);
     if (typeof r.id !== 'string' || !isDate(r.date) || !kind || typeof r.title !== 'string') return null;
     return { id: r.id, date: r.date, title: r.title, kind, amount: Math.max(0, num(r.amount) ?? 0), repeat: r.repeat === 'monthly' ? ('monthly' as const) : ('none' as const), doneOn: strings(r.doneOn).filter(isDate) };
   });

@@ -10,7 +10,7 @@ import { commitsOn } from '../career';
 import { CATALOG, localizedBadge } from '../badges';
 import {txnsOn} from '../money';
 import { periodsFor } from '../rewards';
-import { dailyNudges } from '../coach';
+import { dailyNudges, fmtStudy } from '../coach';
 import { addDays, fmtLong, fmtShort, mondayOf, todayKey, weekdayName } from '../utils';
 import { fmtMoney } from '../units';
 
@@ -198,6 +198,21 @@ export function Today({ go, onSync }: { go: (t: Tab, v?: TrainView) => void; onS
                     </div>
                   </>
                 )}
+              </div>
+              <div className="sleep-row">
+                <span id="study-label">Studied{log.study ? `: ${fmtStudy(log.study)}` : ''}</span>
+                <div className="scale" role="group" aria-labelledby="study-label">
+                  {[30, 60, 90].map((m) => (
+                    <button key={m} aria-label={`Add ${m} minutes of study`} onClick={() => patch({ study: Math.min(720, (log.study ?? 0) + m) })}>
+                      +{m}
+                    </button>
+                  ))}
+                  {log.study != null && (
+                    <button aria-label="Clear study time" onClick={() => patch({ study: undefined })}>
+                      Clear
+                    </button>
+                  )}
+                </div>
               </div>
             </Row>
           </ul>
