@@ -11,6 +11,7 @@ export interface DayLog {
   energy?: number; // 1-5
   sleep?: number; // hours slept last night, 0 to 16 in half hours
   rested?: number; // 1-5, how rested you feel
+  study?: number; // minutes studied, 0 to 720
   mobility?: boolean;
 }
 
@@ -166,7 +167,7 @@ export const emptyAdvisor = (): AdvisorData => ({
   reviews: [],
 });
 
-export type PlanKind = 'bill' | 'income' | 'task' | 'event';
+export type PlanKind = 'bill' | 'income' | 'task' | 'event' | 'deadline';
 export interface PlanItem {
   id: string;
   date: string; // first (or only) occurrence

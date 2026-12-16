@@ -2,7 +2,7 @@ import { suggestedSave } from './money';
 import type { AppData, FundKey, PlanItem, PlanKind, Txn } from './types';
 import { addDays, fromKey, mondayOf, pad } from './utils';
 
-export const KIND_LABEL: Record<PlanKind, string> = { bill: 'Bill', income: 'Income', task: 'Task', event: 'Event' };
+export const KIND_LABEL: Record<PlanKind, string> = { bill: 'Bill', income: 'Income', task: 'Task', event: 'Event', deadline: 'Deadline' };
 
 const lastDayOfMonth = (date: string) => {
   const d = fromKey(date);

@@ -23,6 +23,8 @@ function mergeDay(o: DayLog = {}, n: DayLog = {}): DayLog {
   if (energy != null) out.energy = energy;
   const sleep = n.sleep ?? o.sleep;
   if (sleep != null) out.sleep = sleep;
+  const study = n.study ?? o.study;
+  if (study != null) out.study = study;
   const rested = n.rested ?? o.rested;
   if (rested != null) out.rested = rested;
   return out;

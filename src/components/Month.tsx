@@ -234,7 +234,7 @@ export function Month() {
               <span>What</span>
               <input value={title} onChange={(e) => setTitle(e.target.value)} placeholder="Rent, pay data, finish login page" maxLength={80} />
             </label>
-            <div className="segment small four" role="radiogroup" aria-label="Type">
+            <div className="segment small five" role="radiogroup" aria-label="Type">
               {KINDS.map((k) => (
                 <button type="button" key={k} role="radio" aria-checked={kind === k} onClick={() => setKind(k)}>
                   {KIND_LABEL[k]}
