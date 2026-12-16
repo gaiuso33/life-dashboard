@@ -813,3 +813,10 @@ figcaption { color: var(--muted); font-size: 14px; margin-top: 4px; }
 /* Sleep row inside the check-in */
 .sleep-row { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 10px; margin-top: 8px; }
 .sleep-row > span { color: var(--muted); font-size: 0.9rem; }
+
+.trend-grid { display: grid; gap: 16px; grid-template-columns: 1fr; margin-top: 12px; }
+@media (min-width: 900px) { .trend-grid { grid-template-columns: repeat(3, 1fr); } }
+.trend-grid h3 { margin: 0 0 4px; font-size: 14px; }
+.insight { margin-top: 12px; }
+.trend-table { margin-top: 12px; }
+.trend-table summary { cursor: pointer; min-height: 44px; display: flex; align-items: center; }
