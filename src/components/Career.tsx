@@ -1,6 +1,7 @@
 import { useState } from 'react';
 import { isDemo } from '../demo';
 import { PrivateGitHub } from './PrivateGitHub';
+import { HabitsGoals } from './HabitsGoals';
 import { combineSyncs, fetchPrivateCommits, loadChoices, loadToken, publicOnly } from '../githubPrivate';
 import type { FormEvent } from 'react';
 import { commitStreak, commitsOn, goalForecast, heatmap, level, milestoneProgress, newId, totalCommits, weekStats } from '../career';
@@ -236,6 +237,8 @@ export function Career() {
           )}
         </section>
       </div>
+
+      <HabitsGoals />
 
       <section className="panel">
         <h2>Projects</h2>

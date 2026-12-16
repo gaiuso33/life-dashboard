@@ -14,7 +14,7 @@ import { mergeData } from './merge';
 import { buildSetup } from './setup';
 import type { SetupAnswers } from './setup';
 import { emptyData, sessionKey } from './types';
-import type { AdvisorSettings, PlanItem, AiReview, AppData, BodyEntry, CareerData, Claim, DayLog, MoneyData, RewardItem, Session, Txn } from './types';
+import type { AdvisorSettings, PlanItem, AiReview, AppData, BodyEntry, CareerData, Claim, DayLog, Goal, Habit, MoneyData, RewardItem, Session, Txn } from './types';
 
 type Action =
   | { t: 'load'; data: AppData }
@@ -51,6 +51,13 @@ type Action =
   | { t: 'plan-del'; id: string }
   | { t: 'plan-toggle'; id: string; date: string; /** When unticking: also remove the Money entries the tick made. */ removeEntries?: boolean }
   | { t: 'plan-pay'; id: string; date: string; txns: Txn[] }
+  | { t: 'habit-add'; habit: Habit }
+  | { t: 'habit-edit'; id: string; patch: Partial<Pick<Habit, 'name' | 'archived'>> }
+  | { t: 'habit-move'; id: string; dir: -1 | 1 }
+  | { t: 'habit-toggle'; date: string; id: string }
+  | { t: 'goal-add'; goal: Goal }
+  | { t: 'goal-edit'; goal: Goal }
+  | { t: 'goal-del'; id: string }
   | { t: 'setup'; answers: SetupAnswers }
   | { t: 'fresh' };
 
@@ -226,6 +233,30 @@ function apply(state: AppData, a: Action): AppData {
     }
     case 'item-edit':
       return { ...state, rewards: { ...state.rewards, items: state.rewards.items.map((i) => (i.id === a.item.id ? a.item : i)) } };
+    case 'habit-add':
+      return { ...state, habits: [...state.habits, a.habit] };
+    case 'habit-edit':
+      return { ...state, habits: state.habits.map((h) => (h.id !== a.id ? h : { ...h, ...a.patch, ...(a.patch.archived === false && { archived: undefined }) })) };
+    case 'habit-move': {
+      const active = [...state.habits].sort((x, y) => x.order - y.order).filter((h) => !h.archived);
+      const i = active.findIndex((h) => h.id === a.id);
+      const j = i + a.dir;
+      if (i < 0 || j < 0 || j >= active.length) return state;
+      [active[i], active[j]] = [active[j], active[i]];
+      const order = new Map(active.map((h, k) => [h.id, k]));
+      return { ...state, habits: state.habits.map((h) => (order.has(h.id) ? { ...h, order: order.get(h.id)! } : h)) };
+    }
+    case 'habit-toggle': {
+      const cur = state.days[a.date]?.habits ?? [];
+      const next = cur.includes(a.id) ? cur.filter((x) => x !== a.id) : [...cur, a.id];
+      return { ...state, days: { ...state.days, [a.date]: { ...state.days[a.date], habits: next.length ? next : undefined } } };
+    }
+    case 'goal-add':
+      return { ...state, goals: [...state.goals, a.goal] };
+    case 'goal-edit':
+      return { ...state, goals: state.goals.map((g) => (g.id === a.goal.id ? a.goal : g)) };
+    case 'goal-del':
+      return { ...withGone(state, a.id), goals: state.goals.filter((g) => g.id !== a.id) };
     case 'plan-add':
       return { ...state, plans: [...state.plans, a.item] };
     case 'plan-del':

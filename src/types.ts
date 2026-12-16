@@ -12,6 +12,7 @@ export interface DayLog {
   sleep?: number; // hours slept last night, 0 to 16 in half hours
   rested?: number; // 1-5, how rested you feel
   study?: number; // minutes studied, 0 to 720
+  habits?: string[]; // ids of the person's own habits done that day
   mobility?: boolean;
 }
 
@@ -178,6 +179,28 @@ export interface PlanItem {
   doneOn: string[]; // occurrence dates marked done
 }
 
+/** A habit the person added themselves, on top of the four plates. Archived habits keep their history. */
+export interface Habit {
+  id: string;
+  name: string;
+  order: number;
+  archived?: boolean;
+}
+
+/** A goal with a number to reach, optionally by a date. */
+export interface Goal {
+  id: string;
+  title: string;
+  target: number;
+  progress: number;
+  unit: string;
+  deadline?: string;
+}
+
+/** Most habits shown on Today at once, so the screen stays short. */
+export const MAX_HABITS = 5;
+export const MAX_GOALS = 8;
+
 export interface AppData {
   version: 1;
   sample: boolean;
@@ -186,6 +209,8 @@ export interface AppData {
   rewards: RewardsData;
   advisor: AdvisorData;
   plans: PlanItem[];
+  habits: Habit[];
+  goals: Goal[];
   /** When each single-value setting was last changed, so merging keeps the most recent one. */
   stamps?: Record<string, string>;
   program?: DayDef[]; // the person's own training programme; the built-in one when absent
@@ -213,6 +238,8 @@ export const emptyData = (): AppData => ({
   rewards: emptyRewards(),
   advisor: emptyAdvisor(),
   plans: [],
+  habits: [],
+  goals: [],
   gone: [],
   onboarded: false,
   days: {},

@@ -53,6 +53,7 @@ export function sanitize(input: AppData): AppData {
       ...(typeof d.energy === 'number' && d.energy >= 1 && d.energy <= 5 && { energy: d.energy }),
       ...(typeof d.sleep === 'number' && d.sleep >= 0 && d.sleep <= 16 && { sleep: Math.round(d.sleep * 2) / 2 }),
       ...(typeof d.study === 'number' && d.study > 0 && d.study <= 720 && { study: Math.round(d.study) }),
+      ...(Array.isArray(d.habits) && strings(d.habits).length > 0 && { habits: [...new Set(strings(d.habits))].slice(0, 40) }),
       ...(typeof d.rested === 'number' && Number.isInteger(d.rested) && d.rested >= 1 && d.rested <= 5 && { rested: d.rested }),
     };
   }
@@ -133,6 +134,15 @@ export function sanitize(input: AppData): AppData {
     return { id: r.id, date: r.date, title: r.title, kind, amount: Math.max(0, num(r.amount) ?? 0), repeat: r.repeat === 'monthly' ? ('monthly' as const) : ('none' as const), doneOn: strings(r.doneOn).filter(isDate) };
   });
 
+  const habits = keep(p.habits, (r) =>
+    typeof r.id === 'string' && typeof r.name === 'string' && r.name.trim() ? { id: r.id, name: r.name.trim().slice(0, 30), order: Math.round(num(r.order) ?? 0), ...(r.archived === true && { archived: true }) } : null,
+  ).slice(0, 40);
+  const goals = keep(p.goals, (r) => {
+    const target = num(r.target);
+    if (typeof r.id !== 'string' || typeof r.title !== 'string' || !r.title.trim() || target == null || target <= 0) return null;
+    return { id: r.id, title: r.title.trim().slice(0, 60), target: Math.min(target, 1e9), progress: Math.min(Math.max(0, num(r.progress) ?? 0), 1e9), unit: str(r.unit).slice(0, 12), ...(isDate(r.deadline) && { deadline: r.deadline }) };
+  }).slice(0, 40);
+
   const reviews = keep(advisor.reviews, (r) => (isDate(r.week) && typeof r.text === 'string' ? { week: r.week, text: r.text, at: str(r.at), model: str(r.model) } : null));
   const share = obj(adv.share);
   const stamps: Record<string, string> = {};
@@ -196,6 +206,8 @@ export function sanitize(input: AppData): AppData {
       reviews,
     },
     plans,
+    habits,
+    goals,
     stamps,
     ...(program && { program }),
     ...(prefs && { prefs }),

@@ -186,6 +186,12 @@ export function dailyNudges(data: AppData, today: string, states: BadgeState[] =
     else if (!near && recent === 0) out.push({ id: 'study-none', kind: 'extra', text: `No study logged in three days and “${dl.item.title}” is due ${fmtShort(dl.date)}. One 30 minute block keeps it moving.`, go: 'today' });
   }
 
+  // A goal of the person's own whose date is close and not yet reached.
+  const goal = data.goals
+    .filter((g) => g.deadline && g.deadline >= today && g.deadline <= addDays(today, 7) && g.progress < g.target)
+    .sort((a, b) => a.deadline!.localeCompare(b.deadline!))[0];
+  if (goal) out.push({ id: 'goal-near', kind: 'extra', text: `“${goal.title}” is due ${fmtShort(goal.deadline!)}: ${goal.progress} of ${goal.target}${goal.unit ? ` ${goal.unit}` : ''} so far.`, go: 'career' });
+
   // Progression: today's session if it is still to do, otherwise the next one in the week.
   let nextDay: DayKey | null = planned && !finishedSessionOn(data, today) ? planned : null;
   for (let i = 1; nextDay == null && i <= 7; i++) nextDay = plannedFor(addDays(today, i));
