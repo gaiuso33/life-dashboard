@@ -11,6 +11,7 @@ import { CATALOG, localizedBadge } from '../badges';
 import {txnsOn} from '../money';
 import { periodsFor } from '../rewards';
 import { dailyNudges, fmtStudy } from '../coach';
+import { PROTEIN_GRAMS, WATER_TARGET, proteinTarget } from '../food';
 import { activeHabits } from '../habits';
 import { addDays, fmtLong, fmtShort, mondayOf, todayKey, weekdayName } from '../utils';
 import { fmtMoney } from '../units';
@@ -200,6 +201,36 @@ export function Today({ go, onSync }: { go: (t: Tab, v?: TrainView) => void; onS
                     </div>
                   </>
                 )}
+              </div>
+              <div className="sleep-row">
+                <span id="water-label">
+                  Water: {log.water ?? 0} of {WATER_TARGET} glasses
+                </span>
+                <div className="scale" role="group" aria-labelledby="water-label">
+                  <button aria-label="Add a glass of water" onClick={() => patch({ water: Math.min(30, (log.water ?? 0) + 1) })}>
+                    +1 glass
+                  </button>
+                  {!!log.water && (
+                    <button aria-label="Remove a glass of water" onClick={() => patch({ water: log.water! > 1 ? log.water! - 1 : undefined })}>
+                      −1
+                    </button>
+                  )}
+                </div>
+              </div>
+              <div className="sleep-row">
+                <span id="protein-label">
+                  Protein: {log.protein ?? 0} of {proteinTarget(data)} portions
+                </span>
+                <div className="scale" role="group" aria-labelledby="protein-label">
+                  <button aria-label={`Add a protein portion, about ${PROTEIN_GRAMS} grams`} onClick={() => patch({ protein: Math.min(20, (log.protein ?? 0) + 1) })}>
+                    +1 portion
+                  </button>
+                  {!!log.protein && (
+                    <button aria-label="Remove a protein portion" onClick={() => patch({ protein: log.protein! > 1 ? log.protein! - 1 : undefined })}>
+                      −1
+                    </button>
+                  )}
+                </div>
               </div>
               <div className="sleep-row">
                 <span id="study-label">Studied{log.study ? `: ${fmtStudy(log.study)}` : ''}</span>

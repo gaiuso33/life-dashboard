@@ -833,3 +833,5 @@ figcaption { color: var(--muted); font-size: 14px; margin-top: 4px; }
 .hg-bar > i { display: block; height: 100%; background: var(--accent); }
 .hg-actions { flex: 1 1 100%; display: flex; flex-wrap: wrap; gap: 4px 8px; }
 .reflect { margin-top: 16px; display: grid; gap: 8px; }
+.sleep-row .scale { flex-wrap: wrap; }
+.sleep-row .scale button { width: auto; min-width: 40px; padding: 0 10px; }

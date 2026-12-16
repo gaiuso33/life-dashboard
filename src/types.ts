@@ -12,6 +12,8 @@ export interface DayLog {
   sleep?: number; // hours slept last night, 0 to 16 in half hours
   rested?: number; // 1-5, how rested you feel
   study?: number; // minutes studied, 0 to 720
+  water?: number; // glasses of water, 0 to 30
+  protein?: number; // protein portions (about 25 g each), 0 to 20
   habits?: string[]; // ids of the person's own habits done that day
   mobility?: boolean;
 }
