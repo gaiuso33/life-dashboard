@@ -143,6 +143,13 @@ export function sanitize(input: AppData): AppData {
     return { id: r.id, title: r.title.trim().slice(0, 60), target: Math.min(target, 1e9), progress: Math.min(Math.max(0, num(r.progress) ?? 0), 1e9), unit: str(r.unit).slice(0, 12), ...(isDate(r.deadline) && { deadline: r.deadline }) };
   }).slice(0, 40);
 
+  const reflections = keep(advisor.reflections, (r) => {
+    const well = str(r.well).trim().slice(0, 200);
+    const change = str(r.change).trim().slice(0, 200);
+    return isDate(r.week) && (well || change) ? { week: r.week, well, change, at: str(r.at) } : null;
+  })
+    .sort((a, b) => b.week.localeCompare(a.week))
+    .slice(0, 26);
   const reviews = keep(advisor.reviews, (r) => (isDate(r.week) && typeof r.text === 'string' ? { week: r.week, text: r.text, at: str(r.at), model: str(r.model) } : null));
   const share = obj(adv.share);
   const stamps: Record<string, string> = {};
@@ -204,6 +211,7 @@ export function sanitize(input: AppData): AppData {
         },
       },
       reviews,
+      reflections,
     },
     plans,
     habits,

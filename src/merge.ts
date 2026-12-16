@@ -91,6 +91,12 @@ export function mergeData(local: AppData, incoming: AppData): AppData {
     if (!prev || r.at >= prev.at) reviewMap.set(r.week, r);
   }
 
+  const reflectionMap = new Map(o.advisor.reflections.map((r) => [r.week, r]));
+  for (const r of n.advisor.reflections) {
+    const prev = reflectionMap.get(r.week);
+    if (!prev || r.at >= prev.at) reflectionMap.set(r.week, r);
+  }
+
   const base: AppData = {
     ...n,
     version: 1,
@@ -122,7 +128,7 @@ export function mergeData(local: AppData, incoming: AppData): AppData {
       claims: unionById(o.rewards.claims, n.rewards.claims, dead),
       badges,
     },
-    advisor: { settings: n.advisor.settings, reviews: [...reviewMap.values()].sort((a, b) => b.week.localeCompare(a.week)).slice(0, 12) },
+    advisor: { settings: n.advisor.settings, reviews: [...reviewMap.values()].sort((a, b) => b.week.localeCompare(a.week)).slice(0, 12), reflections: [...reflectionMap.values()].sort((a, b) => b.week.localeCompare(a.week)).slice(0, 26) },
     plans: unionById(o.plans, n.plans, dead, mergePlan),
     habits: unionById(o.habits, n.habits, dead),
     goals: unionById(o.goals, n.goals, dead),
