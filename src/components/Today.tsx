@@ -11,6 +11,7 @@ import { CATALOG, localizedBadge } from '../badges';
 import {txnsOn} from '../money';
 import { periodsFor } from '../rewards';
 import { dailyNudges, fmtStudy } from '../coach';
+import { activeHabits } from '../habits';
 import { addDays, fmtLong, fmtShort, mondayOf, todayKey, weekdayName } from '../utils';
 import { fmtMoney } from '../units';
 
@@ -43,6 +44,7 @@ export function Today({ go, onSync }: { go: (t: Tab, v?: TrainView) => void; onS
   const { data, dispatch } = useStore();
   const today = todayKey();
   const log = data.days[today] ?? {};
+  const myHabits = activeHabits(data.habits);
   const status = dayStatus(data, today);
   const score = dayScore(data, today);
   const planned = plannedFor(today);
@@ -216,6 +218,15 @@ export function Today({ go, onSync }: { go: (t: Tab, v?: TrainView) => void; onS
               </div>
             </Row>
           </ul>
+          {myHabits.length > 0 && (
+            <div className="my-habits" role="group" aria-label="Your habits">
+              {myHabits.map((h) => (
+                <button key={h.id} type="button" className="habit-pill" aria-pressed={(log.habits ?? []).includes(h.id)} onClick={() => dispatch({ t: 'habit-toggle', date: today, id: h.id })}>
+                  {h.name}
+                </button>
+              ))}
+            </div>
+          )}
         </section>
 
         <div className="stack">

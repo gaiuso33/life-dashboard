@@ -25,6 +25,8 @@ function mergeDay(o: DayLog = {}, n: DayLog = {}): DayLog {
   if (sleep != null) out.sleep = sleep;
   const study = n.study ?? o.study;
   if (study != null) out.study = study;
+  const habits = [...new Set([...(o.habits ?? []), ...(n.habits ?? [])])];
+  if (habits.length) out.habits = habits;
   const rested = n.rested ?? o.rested;
   if (rested != null) out.rested = rested;
   return out;
@@ -122,6 +124,8 @@ export function mergeData(local: AppData, incoming: AppData): AppData {
     },
     advisor: { settings: n.advisor.settings, reviews: [...reviewMap.values()].sort((a, b) => b.week.localeCompare(a.week)).slice(0, 12) },
     plans: unionById(o.plans, n.plans, dead, mergePlan),
+    habits: unionById(o.habits, n.habits, dead),
+    goals: unionById(o.goals, n.goals, dead),
   };
   const out = mergeScalars(base, o, n);
   // A category used by an entry from either device always exists in the list.
@@ -149,10 +153,12 @@ export function describeGains(local: AppData, merged: AppData): string[] {
     [count(local.career.projects.map((p) => p.id), merged.career.projects.map((p) => p.id)), 'project', 'projects'],
     [count(local.career.learning.map((l) => l.id), merged.career.learning.map((l) => l.id)), 'learning entry', 'learning entries'],
     [count(local.plans.map((p) => p.id), merged.plans.map((p) => p.id)), 'planned item', 'planned items'],
+    [count(local.habits.map((h) => h.id), merged.habits.map((h) => h.id)), 'habit', 'habits'],
+    [count(local.goals.map((g) => g.id), merged.goals.map((g) => g.id)), 'goal', 'goals'],
     [count(local.rewards.claims.map((c) => c.id), merged.rewards.claims.map((c) => c.id)), 'claimed reward', 'claimed rewards'],
     [count(Object.keys(local.rewards.badges), Object.keys(merged.rewards.badges)), 'badge', 'badges'],
   ];
-  const ids = (d: AppData) => new Set([...d.money.txns, ...d.plans, ...d.career.projects, ...d.career.learning, ...d.rewards.claims, ...d.rewards.items].map((x) => x.id));
+  const ids = (d: AppData) => new Set([...d.money.txns, ...d.plans, ...d.habits, ...d.goals, ...d.career.projects, ...d.career.learning, ...d.rewards.claims, ...d.rewards.items].map((x) => x.id));
   const after = ids(merged);
   const removed = [...ids(local)].filter((id) => !after.has(id)).length;
   const out = rows.filter(([n]) => n > 0).map(([n, one, many]) => `${n} new ${n === 1 ? one : many}`);
