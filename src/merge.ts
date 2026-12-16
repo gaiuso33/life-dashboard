@@ -23,6 +23,10 @@ function mergeDay(o: DayLog = {}, n: DayLog = {}): DayLog {
   if (energy != null) out.energy = energy;
   const sleep = n.sleep ?? o.sleep;
   if (sleep != null) out.sleep = sleep;
+  const water = n.water ?? o.water;
+  if (water != null) out.water = water;
+  const protein = n.protein ?? o.protein;
+  if (protein != null) out.protein = protein;
   const study = n.study ?? o.study;
   if (study != null) out.study = study;
   const habits = [...new Set([...(o.habits ?? []), ...(n.habits ?? [])])];

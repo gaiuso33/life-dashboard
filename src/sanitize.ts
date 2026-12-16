@@ -52,6 +52,8 @@ export function sanitize(input: AppData): AppData {
       ...(d.mobility === true && { mobility: true }),
       ...(typeof d.energy === 'number' && d.energy >= 1 && d.energy <= 5 && { energy: d.energy }),
       ...(typeof d.sleep === 'number' && d.sleep >= 0 && d.sleep <= 16 && { sleep: Math.round(d.sleep * 2) / 2 }),
+      ...(typeof d.water === 'number' && d.water > 0 && d.water <= 30 && { water: Math.round(d.water) }),
+      ...(typeof d.protein === 'number' && d.protein > 0 && d.protein <= 20 && { protein: Math.round(d.protein) }),
       ...(typeof d.study === 'number' && d.study > 0 && d.study <= 720 && { study: Math.round(d.study) }),
       ...(Array.isArray(d.habits) && strings(d.habits).length > 0 && { habits: [...new Set(strings(d.habits))].slice(0, 40) }),
       ...(typeof d.rested === 'number' && Number.isInteger(d.rested) && d.rested >= 1 && d.rested <= 5 && { rested: d.rested }),

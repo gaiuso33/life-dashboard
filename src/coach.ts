@@ -4,6 +4,7 @@ import { dayStatus, finishedSessionOn, lastSession, plannedFor, readyForMoreLoad
 import {suggestedSave, survivalTarget} from './money';
 import type { Tab, TrainView } from './nav';
 import { dayDef, getProgram, sessionsPerWeek } from './program';
+import { WATER_TARGET, foodStats, proteinTarget } from './food';
 import { dueSoon, plansBetween } from './plan';
 import type { DayKey } from './program';
 import { TIER_LABEL, landmarksFor, periodsFor } from './rewards';
@@ -186,6 +187,15 @@ export function dailyNudges(data: AppData, today: string, states: BadgeState[] =
     else if (!near && recent === 0) out.push({ id: 'study-none', kind: 'extra', text: `No study logged in three days and “${dl.item.title}” is due ${fmtShort(dl.date)}. One 30 minute block keeps it moving.`, go: 'today' });
   }
 
+  // Food: only when the person has been logging it, and never a reminder to log.
+  const foodRecent = foodStats(data, addDays(today, -6), addDays(today, -1));
+  if (foodRecent.proteinDays >= 3 && foodRecent.proteinAvg < proteinTarget(data) * 0.6) {
+    out.push({ id: 'protein-low', kind: 'extra', text: `Protein has averaged ${foodRecent.proteinAvg} of ${proteinTarget(data)} portions on the days you logged it. Training only builds muscle if there is protein to build with.`, go: 'today' });
+  }
+  if (foodRecent.waterDays >= 3 && foodRecent.waterAvg < 5) {
+    out.push({ id: 'water-low', kind: 'extra', text: `Water has averaged ${foodRecent.waterAvg} glasses on the days you logged it. Aim for ${WATER_TARGET}.`, go: 'today' });
+  }
+
   // A goal of the person's own whose date is close and not yet reached.
   const goal = data.goals
     .filter((g) => g.deadline && g.deadline >= today && g.deadline <= addDays(today, 7) && g.progress < g.target)
@@ -318,6 +328,12 @@ export function weeklyReview(data: AppData, monday: string, today: string, state
     if (sleepWeek.avg >= 7) wins.push(`Sleep averaged ${sleepWeek.avg} hours over ${sleepWeek.nights} nights.`);
     else if (sleepWeek.avg < 6.5) open.push(`Sleep averaged ${sleepWeek.avg} hours over ${sleepWeek.nights} nights, which is low. Training and study both suffer when sleep runs short.`);
   }
+  const foodWeek = foodStats(data, monday, sunday);
+  if (foodWeek.proteinDays >= 3) {
+    if (foodWeek.proteinAvg >= proteinTarget(data) * 0.9) wins.push(`Protein averaged ${foodWeek.proteinAvg} of ${proteinTarget(data)} portions on ${foodWeek.proteinDays} days logged.`);
+    else if (foodWeek.proteinAvg < proteinTarget(data) * 0.6) open.push(`Protein averaged ${foodWeek.proteinAvg} of ${proteinTarget(data)} portions on the days logged.`);
+  }
+  if (foodWeek.waterDays >= 3 && foodWeek.waterAvg >= WATER_TARGET) wins.push(`Water averaged ${foodWeek.waterAvg} glasses on ${foodWeek.waterDays} days logged.`);
   const studyWeek = studyStats(data, monday, sunday);
   if (studyWeek.minutes >= 300) wins.push(`Studied ${fmtStudy(studyWeek.minutes)} across ${studyWeek.days} days.`);
   else if (complete && studyWeek.minutes === 0 && nextDeadline(data, sunday, 14)) open.push('No study logged this week with a deadline coming up.');
