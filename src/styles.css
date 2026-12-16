@@ -832,3 +832,4 @@ figcaption { color: var(--muted); font-size: 14px; margin-top: 4px; }
 .hg-bar { height: 8px; border-radius: 4px; background: var(--steel-2); overflow: hidden; }
 .hg-bar > i { display: block; height: 100%; background: var(--accent); }
 .hg-actions { flex: 1 1 100%; display: flex; flex-wrap: wrap; gap: 4px 8px; }
+.reflect { margin-top: 16px; display: grid; gap: 8px; }

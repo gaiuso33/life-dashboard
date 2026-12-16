@@ -158,14 +158,26 @@ export interface AiReview {
   model: string;
 }
 
+/** The person's own two lines for a week: what went well and what to change. */
+export interface Reflection {
+  week: string; // Monday of the week
+  well: string;
+  change: string;
+  at: string; // ISO timestamp it was last saved
+}
+
+export const REFLECTION_MAX = 200;
+
 export interface AdvisorData {
   settings: AdvisorSettings;
   reviews: AiReview[];
+  reflections: Reflection[];
 }
 
 export const emptyAdvisor = (): AdvisorData => ({
   settings: { provider: 'anthropic', model: DEFAULT_MODEL, models: {}, share: { training: true, body: true, money: true, career: true, rewards: true } },
   reviews: [],
+  reflections: [],
 });
 
 export type PlanKind = 'bill' | 'income' | 'task' | 'event' | 'deadline';

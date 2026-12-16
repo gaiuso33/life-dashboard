@@ -14,7 +14,7 @@ import { mergeData } from './merge';
 import { buildSetup } from './setup';
 import type { SetupAnswers } from './setup';
 import { emptyData, sessionKey } from './types';
-import type { AdvisorSettings, PlanItem, AiReview, AppData, BodyEntry, CareerData, Claim, DayLog, Goal, Habit, MoneyData, RewardItem, Session, Txn } from './types';
+import type { AdvisorSettings, PlanItem, AiReview, AppData, BodyEntry, CareerData, Claim, DayLog, Goal, Habit, MoneyData, Reflection, RewardItem, Session, Txn } from './types';
 
 type Action =
   | { t: 'load'; data: AppData }
@@ -42,6 +42,7 @@ type Action =
   | { t: 'badges-earn'; earned: Record<string, string> }
   | { t: 'advisor-set'; settings: AdvisorSettings }
   | { t: 'review-save'; review: AiReview }
+  | { t: 'reflect'; reflection: Reflection }
   | { t: 'program-set'; program?: DayDef[] }
   | { t: 'cat-add'; name: string }
   | { t: 'cat-rename'; from: string; to: string }
@@ -196,6 +197,13 @@ function apply(state: AppData, a: Action): AppData {
       const rest = state.advisor.reviews.filter((r) => r.week !== a.review.week);
       const reviews = [...rest, a.review].sort((x, y) => y.week.localeCompare(x.week)).slice(0, 12);
       return { ...state, advisor: { ...state.advisor, reviews } };
+    }
+    case 'reflect': {
+      const r = a.reflection;
+      const rest = state.advisor.reflections.filter((x) => x.week !== r.week);
+      // Saving two empty lines removes the week's note.
+      const reflections = r.well.trim() || r.change.trim() ? [...rest, r] : rest;
+      return { ...state, advisor: { ...state.advisor, reflections: reflections.sort((x, y) => y.week.localeCompare(x.week)).slice(0, 26) } };
     }
     case 'program-set':
       return { ...state, program: a.program };

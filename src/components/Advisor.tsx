@@ -6,8 +6,10 @@ import type { ChatTurn } from '../ai';
 import { dailyNudges, reviewToText, weeklyReview } from '../coach';
 import { CONFIDENCE_WORD, forecasts } from '../forecast';
 import { FanChart } from '../FanChart';
+import { ownWords, reflectionFor } from '../reflection';
 import type { Tab, TrainView } from '../nav';
 import { useStore } from '../store';
+import { REFLECTION_MAX } from '../types';
 import type { ShareArea } from '../types';
 import { addDays, fmtShort, mondayOf, todayKey } from '../utils';
 
@@ -39,6 +41,22 @@ export function Advisor({ go }: { go: (t: Tab, v?: TrainView) => void }) {
   const fc = useMemo(() => forecasts(data, today), [data, today]);
   const summary = useMemo(() => summaryJson(buildSummary(data, today, settings.share)), [data, today, settings.share]);
   const saved = data.advisor.reviews.find((r) => r.week === reviewMonday);
+  const mine = reflectionFor(data, reviewMonday);
+  const lastWeekChange = reflectionFor(data, addDays(reviewMonday, -7))?.change;
+  const [well, setWell] = useState('');
+  const [change, setChange] = useState('');
+  const [savedMsg, setSavedMsg] = useState(false);
+  // Start from what is saved whenever the week shown changes.
+  useEffect(() => {
+    setWell(mine?.well ?? '');
+    setChange(mine?.change ?? '');
+    setSavedMsg(false);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [reviewMonday]);
+  const saveReflection = () => {
+    dispatch({ t: 'reflect', reflection: { week: reviewMonday, well: well.trim().slice(0, REFLECTION_MAX), change: change.trim().slice(0, REFLECTION_MAX), at: new Date().toISOString() } });
+    setSavedMsg(true);
+  };
   const areas = enabledAreas(settings.share);
   const hasKey = key.length > 0;
 
@@ -53,7 +71,7 @@ export function Advisor({ go }: { go: (t: Tab, v?: TrainView) => void }) {
     setBusy('review');
     setError(null);
     try {
-      const text = await askAi({ provider: provider.id, apiKey: key, model: settings.model, system: systemWith(summary), messages: [{ role: 'user', content: weeklyReviewPrompt(reviewToText(review)) }], maxTokens: 800, signal: abort.current.signal });
+      const text = await askAi({ provider: provider.id, apiKey: key, model: settings.model, system: systemWith(summary), messages: [{ role: 'user', content: weeklyReviewPrompt(reviewToText(review), ownWords(data, reviewMonday)) }], maxTokens: 800, signal: abort.current.signal });
       dispatch({ t: 'review-save', review: { week: reviewMonday, text, at: new Date().toISOString(), model: settings.model } });
     } catch (e) {
       fail('review', e);
@@ -173,6 +191,24 @@ export function Advisor({ go }: { go: (t: Tab, v?: TrainView) => void }) {
                 <ul className="bullets">{review.focus.map((w) => <li key={w}>{w}</li>)}</ul>
               </>
             )}
+
+            <div className="reflect">
+              <h3>In your words</h3>
+              {lastWeekChange && <p className="note first">Last week you wanted to change: {lastWeekChange}</p>}
+              <label className="field">
+                <span>What went well?</span>
+                <input value={well} maxLength={REFLECTION_MAX} placeholder="One line is enough" onChange={(e) => { setWell(e.target.value); setSavedMsg(false); }} />
+              </label>
+              <label className="field">
+                <span>What will you change?</span>
+                <input value={change} maxLength={REFLECTION_MAX} placeholder="One thing for next week" onChange={(e) => { setChange(e.target.value); setSavedMsg(false); }} />
+              </label>
+              <button className="btn" onClick={saveReflection} disabled={!well.trim() && !change.trim() && !mine}>
+                Save
+              </button>
+              {savedMsg && <span className="note" role="status"> Saved.</span>}
+              <p className="note">Optional, and kept on your devices with the rest. {hasKey ? 'The AI review will refer to it.' : 'An AI review can refer to it if you connect one.'}</p>
+            </div>
 
             <div className="ai-block">
               <h3>The AI’s take</h3>
