@@ -8,9 +8,13 @@ import { periodStart } from '../rewards';
 import { useStore } from '../store';
 import type { PlanKind } from '../types';
 import { WEEKDAYS } from '../dates';
-import { addDays, fmtLong, todayKey } from '../utils';
+import { addDays, fmtLong, fromKey, todayKey } from '../utils';
+import { fmtStudy } from '../coach';
 import { fmtMoney } from '../units';
 import { currencySymbol } from '../units';
+
+/** The weekly review is written on Sundays. */
+const isReviewDay = (d: string) => fromKey(d).getDay() === 0;
 
 const KINDS = Object.keys(KIND_LABEL) as PlanKind[];
 
@@ -83,7 +87,7 @@ export function Month() {
     <div className="page">
       <header className="page-head">
         <h1>{monthTitle(ym)}</h1>
-        <p className="sub">Your month at a glance: training, bills, income and tasks.</p>
+        <p className="sub">Your month at a glance: training, review day, bills, income, tasks and deadlines.</p>
       </header>
 
       <div className="month-nav">
@@ -140,7 +144,7 @@ export function Month() {
                 <button
                   key={d}
                   className={`cal-d${inMonth(d) ? '' : ' out'}${d === today ? ' is-today' : ''}${d === sel ? ' is-sel' : ''}`}
-                  aria-label={`${fmtLong(d)}${ps.length ? `, ${ps.length} planned` : ''}`}
+                  aria-label={`${fmtLong(d)}${ps.length ? `, ${ps.length} planned` : ''}${isReviewDay(d) ? ', weekly review day' : ''}`}
                   aria-pressed={d === sel}
                   onClick={() => pick(d)}
                 >
@@ -160,6 +164,7 @@ export function Month() {
                   ))}
                   {ps.length > 2 && <span className="pl more">+{ps.length - 2}</span>}
                   {ps.length > 0 && <span className="pl-dot" aria-hidden="true" />}
+                  {isReviewDay(d) && <span className="flag">Weekly review</span>}
                   {(blockEnd || d === deadline) && <span className="flag">{d === deadline ? 'Goal deadline' : 'Reward block ends'}</span>}
                 </button>
               );
@@ -171,6 +176,8 @@ export function Month() {
         <section className="panel day-panel">
           <h2>{fmtLong(sel)}</h2>
           {selSession ? <p className="note first">{dayDef(selSession).title} day{data.sessions[`${sel}|${selSession}`]?.finished ? ', finished' : ''}.</p> : <p className="note first">Rest day: mobility.</p>}
+          {isReviewDay(sel) && <p className="note">Weekly review day: look back at the week in Advisor, then set up the next one.</p>}
+          {!!data.days[sel]?.study && <p className="note">Studied {fmtStudy(data.days[sel]!.study!)}.</p>}
           {sel <= today && (
             <p className="note">
               Plates: {ITEMS.filter((it) => selStatus[it.key]).map((it) => it.label.toLowerCase()).join(', ') || 'none logged'}.
