@@ -6,6 +6,8 @@ import type { ChatTurn } from '../ai';
 import { dailyNudges, reviewToText, weeklyReview } from '../coach';
 import { CONFIDENCE_WORD, forecasts } from '../forecast';
 import { FanChart } from '../FanChart';
+import { CHAT_OUT_TOKENS, MODEL_NOTE, REVIEW_OUT_TOKENS, costOf, fmtCost, loadPrices, messageSizes, savePrices } from '../aiCost';
+import type { Prices } from '../aiCost';
 import { ownWords, reflectionFor } from '../reflection';
 import type { Tab, TrainView } from '../nav';
 import { useStore } from '../store';
@@ -43,6 +45,24 @@ export function Advisor({ go }: { go: (t: Tab, v?: TrainView) => void }) {
   const saved = data.advisor.reviews.find((r) => r.week === reviewMonday);
   const mine = reflectionFor(data, reviewMonday);
   const lastWeekChange = reflectionFor(data, addDays(reviewMonday, -7))?.change;
+  const [prices, setPrices] = useState<Prices | null>(() => loadPrices(settings.provider));
+  const [priceIn, setPriceIn] = useState('');
+  const [priceOut, setPriceOut] = useState('');
+  // Prices belong to a provider, so show the saved ones for whichever is selected.
+  useEffect(() => {
+    const p = loadPrices(settings.provider);
+    setPrices(p);
+    setPriceIn(p ? String(p.input) : '');
+    setPriceOut(p ? String(p.output) : '');
+  }, [settings.provider]);
+  const sizes = useMemo(() => messageSizes(summary, reviewToText(review), ownWords(data, reviewMonday)), [summary, review, data, reviewMonday]);
+  const savePriceFields = () => {
+    const a = Number(priceIn.replace(/,/g, ''));
+    const b = Number(priceOut.replace(/,/g, ''));
+    const next = priceIn.trim() && priceOut.trim() && Number.isFinite(a) && Number.isFinite(b) && a >= 0 && b >= 0 ? { input: a, output: b } : null;
+    savePrices(settings.provider, next);
+    setPrices(next);
+  };
   const [well, setWell] = useState('');
   const [change, setChange] = useState('');
   const [savedMsg, setSavedMsg] = useState(false);
@@ -341,6 +361,30 @@ export function Advisor({ go }: { go: (t: Tab, v?: TrainView) => void }) {
               <input value={settings.model} onChange={(e) => dispatch({ t: 'advisor-set', settings: { ...settings, model: e.target.value } })} onBlur={() => { if (!settings.model.trim()) dispatch({ t: 'advisor-set', settings: { ...settings, model: provider.defaultModel } }); }} spellCheck={false} aria-describedby="model-hint" />
               <small id="model-hint" className="stat-note">{provider.modelHint}</small>
             </label>
+
+            <h3>Choosing a model and what it may cost</h3>
+            <p className="note first">{MODEL_NOTE}</p>
+            <p className="note">
+              A chat question sends about {sizes.chatIn.toLocaleString()} tokens and gets up to {CHAT_OUT_TOKENS} back. A written review sends about {sizes.reviewIn.toLocaleString()} and gets up to {REVIEW_OUT_TOKENS} back. These are estimates from the text size.
+            </p>
+            <div className="two">
+              <label className="field">
+                <span>Price per million input tokens (optional)</span>
+                <input inputMode="decimal" value={priceIn} onChange={(e) => setPriceIn(e.target.value)} onBlur={savePriceFields} placeholder="from your provider’s price page" />
+              </label>
+              <label className="field">
+                <span>Price per million output tokens (optional)</span>
+                <input inputMode="decimal" value={priceOut} onChange={(e) => setPriceOut(e.target.value)} onBlur={savePriceFields} placeholder="from your provider’s price page" />
+              </label>
+            </div>
+            {prices && (
+              <p className="note" role="status">
+                Estimate, at most: {fmtCost(costOf(sizes.chatIn, CHAT_OUT_TOKENS, prices))} per chat question and {fmtCost(costOf(sizes.reviewIn, REVIEW_OUT_TOKENS, prices))} per written review, in the currency you typed the prices in.
+              </p>
+            )}
+            <p className="note">
+              Prices change and differ by model, so type them from your provider’s own page; the app does not look them up or keep any. This is a rough guide that can be out of date or wrong, not a bill. Your provider’s dashboard has the real usage.
+            </p>
 
             <h3>What the AI can see</h3>
             <ul className="shares">
